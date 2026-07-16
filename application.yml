@@ -1,0 +1,76 @@
+server:
+  port: 2333
+  address: 0.0.0.0
+
+plugins:
+  youtube:
+    enabled: true
+    allowSearch: true
+    allowDirectVideoIds: true
+    allowDirectPlaylistIds: true
+    # Daftar client yang dipakai buat cari & ambil stream (urutan = prioritas).
+    # Ini yang bikin YouTube mau ngasih stream. JANGAN dikosongin.
+    clients:
+      - MUSIC
+      - WEB
+      - ANDROID_VR
+      - WEBEMBEDDED
+      - TV
+      - TVHTML5_SIMPLY   # <- client OAuth-compatible (ganti TVHTML5EMBEDDED yg udah EOL)
+    # ══════════ OAUTH = KUNCI UTAMA biar nggak "requires login" ══════════
+    oauth:
+      refreshToken: "1//0gZwyuVBHnWttCgYIARAAGBASNwF-L9IrwPrZ26a3y_Sl4HVqi62-w9syuSRY7-NCXYHzbIz09-qkAkVNV571j2bRzwRjokyWwfg"
+      enabled: true
+      skipInitialization: false
+      # Setelah OAuth pertama sukses, Lavalink CETAK refresh token di log.
+      # Tempel di sini biar permanen (nggak usah OAuth ulang tiap restart):
+      # refreshToken: "(1//0gW_MaGHtwWPYCgYIARAAGBASNwF-L9IrKGh-zzVCcETPSPgKVgO0HqpPg0zTHoFtVxUvWgsaOMd7GE98q7P7bdDqERAgq1dSGpM"
+
+lavalink:
+  plugins:
+    # Cek versi TERBARU di: https://github.com/lavalink-devs/youtube-source/releases
+    # (kalau masih error, update ke versi paling baru — YouTube sering berubah)
+    - dependency: "dev.lavalink.youtube:youtube-plugin:1.18.1"
+      snapshot: false
+  server:
+    password: "youshallnotpass"       # samain dgn LAVALINK_AUTH di .env
+    sources:
+      youtube: false                  # WAJIB false (pakai plugin youtube-source)
+      bandcamp: true
+      soundcloud: true
+      twitch: true
+      vimeo: true
+      nico: true
+      http: true
+      local: false
+    filters:
+      volume: true
+      equalizer: true
+      karaoke: true
+      timescale: true
+      tremolo: true
+      vibrato: true
+      distortion: true
+      rotation: true
+      channelMix: true
+      lowPass: true
+    # ── tuning anti-buffer (VPS budget) ──
+    opusEncodingQuality: 5
+    resamplingQuality: LOW
+    frameBufferDurationMs: 8000
+    bufferDurationMs: 400
+    nonAllocatingFrameBuffer: true
+    trackStuckThresholdMs: 10000
+    youtubePlaylistLoadLimit: 6
+    playerUpdateInterval: 5
+    youtubeSearchEnabled: true
+    soundcloudSearchEnabled: true
+
+logging:
+  level:
+    root: INFO
+    lavalink: INFO
+    # WAJIB biar link + kode OAuth muncul di log pas pertama kali:
+    dev.lavalink.youtube.http.YoutubeOauth2Handler: INFO
+  file:
+    path: ./logs/
